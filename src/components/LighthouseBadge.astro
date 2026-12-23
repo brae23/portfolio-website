@@ -1,0 +1,427 @@
+---
+import lighthouseData from "../data/lighthouse.json";
+
+interface PageAudit {
+  scores: {
+    performance: number | null;
+    accessibility: number | null;
+    bestPractices: number | null;
+    seo: number | null;
+  };
+  metrics: {
+    fcp: string;
+    lcp: string;
+    tbt: string;
+    cls: string;
+  };
+}
+
+const rawPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const pages = lighthouseData.pages as Record<string, PageAudit>;
+const matchedRoute = pages[rawPath] ? rawPath : "/";
+const audit = pages[matchedRoute] ?? pages["/"];
+
+const perfScore = audit.scores.performance ?? 0;
+
+const scoreTone = (score: number | null) => {
+  if (score === null) return "muted";
+  if (score >= 90) return "good";
+  if (score >= 50) return "warn";
+  return "poor";
+};
+
+const categories = [
+  { label: "Performance", value: audit.scores.performance },
+  { label: "Accessibility", value: audit.scores.accessibility },
+  { label: "Best Practices", value: audit.scores.bestPractices },
+  { label: "SEO", value: audit.scores.seo },
+].filter((c) => c.value !== null);
+
+const measuredDate = new Date(lighthouseData.measuredAt).toLocaleDateString(
+  "en-US",
+  {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }
+);
+
+const pageUrl = `${lighthouseData.siteUrl}${rawPath === "/" ? "" : rawPath}`;
+const psiVerifyUrl = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(pageUrl)}`;
+const RING_CIRCUMFERENCE = 2 * Math.PI * 16; // r = 16 -> ~100.53
+---
+
+<details class="lh-badge">
+  <summary class="lh-pill" aria-label="View Lighthouse performance metrics">
+    <span class={`lh-dot tone-${scoreTone(perfScore)}`} aria-hidden="true"></span>
+    <span class="lh-pill-label">Lighthouse</span>
+    <span class={`lh-pill-score tone-${scoreTone(perfScore)}`}>{perfScore}/100</span>
+    <svg
+      class="lh-chevron"
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </summary>
+
+  <div class="lh-panel" role="region" aria-label="Lighthouse audit details">
+    <div class="lh-panel-header">
+      <div>
+        <div class="lh-panel-title">Lighthouse Mobile Audit</div>
+        <div class="lh-panel-sub">
+          {lighthouseData.source} · {measuredDate}
+        </div>
+      </div>
+      <span class="lh-route-tag">{matchedRoute}</span>
+    </div>
+
+    <div
+      class="lh-rings"
+      style={`grid-template-columns: repeat(${categories.length}, minmax(0, 1fr));`}
+    >
+      {
+        categories.map((cat) => {
+          const score = cat.value ?? 0;
+          const offset = RING_CIRCUMFERENCE * (1 - score / 100);
+          const tone = scoreTone(score);
+          return (
+            <div class="lh-ring-item">
+              <div class={`lh-ring tone-${tone}`}>
+                <svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">
+                  <circle class="lh-ring-track" cx="20" cy="20" r="16" />
+                  <circle
+                    class="lh-ring-progress"
+                    cx="20"
+                    cy="20"
+                    r="16"
+                    stroke-dasharray={RING_CIRCUMFERENCE.toFixed(2)}
+                    stroke-dashoffset={offset.toFixed(2)}
+                  />
+                </svg>
+                <span class="lh-ring-value">{score}</span>
+              </div>
+              <span class="lh-ring-label">{cat.label}</span>
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="lh-vitals">
+      <div class="lh-vital">
+        <span class="lh-vital-key">FCP</span>
+        <span class="lh-vital-val">{audit.metrics.fcp}</span>
+      </div>
+      <div class="lh-vital">
+        <span class="lh-vital-key">LCP</span>
+        <span class="lh-vital-val">{audit.metrics.lcp}</span>
+      </div>
+      <div class="lh-vital">
+        <span class="lh-vital-key">TBT</span>
+        <span class="lh-vital-val">{audit.metrics.tbt}</span>
+      </div>
+      <div class="lh-vital">
+        <span class="lh-vital-key">CLS</span>
+        <span class="lh-vital-val">{audit.metrics.cls}</span>
+      </div>
+    </div>
+
+    <div class="lh-panel-footer">
+      <a
+        href="/blog/from-47-to-100-lighthouse-performance"
+        class="lh-link"
+      >
+        How I hit 100 →
+      </a>
+      <a
+        href={psiVerifyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="lh-link secondary"
+      >
+        Verify live ↗
+      </a>
+    </div>
+  </div>
+</details>
+
+<style>
+  .lh-badge {
+    position: relative;
+    display: inline-block;
+  }
+
+  .lh-pill {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 9999px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 2px 10px -2px var(--shadow-color);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-color);
+    user-select: none;
+    transition:
+      border-color 0.2s,
+      transform 0.2s,
+      background-color 0.2s;
+  }
+
+  .lh-pill::-webkit-details-marker {
+    display: none;
+  }
+
+  .lh-pill:hover {
+    border-color: rgba(16, 185, 129, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .lh-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .lh-dot.tone-good {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  }
+
+  .lh-dot.tone-warn {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+  }
+
+  .lh-dot.tone-poor {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+  }
+
+  .lh-pill-label {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .lh-pill-score.tone-good {
+    color: #059669;
+  }
+  @media (prefers-color-scheme: dark) {
+    .lh-pill-score.tone-good {
+      color: #34d399;
+    }
+  }
+  .lh-pill-score.tone-warn {
+    color: #d97706;
+  }
+  .lh-pill-score.tone-poor {
+    color: #dc2626;
+  }
+
+  .lh-chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+  }
+
+  .lh-badge[open] .lh-chevron {
+    transform: rotate(180deg);
+  }
+
+  .lh-panel {
+    position: absolute;
+    bottom: calc(100% + 0.65rem);
+    right: 0;
+    width: min(320px, calc(100vw - 3rem));
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: var(--background-color);
+    border: 1px solid var(--card-border);
+    box-shadow:
+      0 18px 40px -10px var(--shadow-color),
+      0 0 0 1px rgba(99, 102, 241, 0.08);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .lh-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .lh-panel-title {
+    font-family: "Outfit", system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.2;
+  }
+
+  .lh-panel-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .lh-route-tag {
+    font-family: Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    background: var(--secondary-accent);
+    color: var(--text-muted);
+    border: 1px solid var(--card-border);
+  }
+
+  .lh-rings {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+  }
+
+  .lh-ring-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .lh-ring {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lh-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .lh-ring-track {
+    fill: none;
+    stroke: var(--card-border);
+    stroke-width: 3.5;
+  }
+
+  .lh-ring-progress {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .lh-ring.tone-good .lh-ring-progress {
+    stroke: #10b981;
+  }
+  .lh-ring.tone-warn .lh-ring-progress {
+    stroke: #f59e0b;
+  }
+  .lh-ring.tone-poor .lh-ring-progress {
+    stroke: #ef4444;
+  }
+
+  .lh-ring-value {
+    position: absolute;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  .lh-ring-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .lh-vitals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0.55rem 0.5rem;
+    border-radius: 10px;
+    background: var(--secondary-accent);
+    border: 1px solid var(--card-border);
+  }
+
+  .lh-vital {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+  }
+
+  .lh-vital-key {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .lh-vital-val {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  .lh-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .lh-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgb(var(--accent));
+    text-decoration: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .lh-link {
+      color: var(--accent-light);
+    }
+  }
+  .lh-link.secondary {
+    color: var(--text-muted);
+  }
+  .lh-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media only screen and (max-width: 640px) {
+    .lh-panel {
+      right: 50%;
+      transform: translateX(50%);
+    }
+  }
+
+  @media print {
+    .lh-badge {
+      display: none !important;
+    }
+  }
+</style>

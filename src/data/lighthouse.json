@@ -1,0 +1,23 @@
+{
+  "siteUrl": "https://brendanrae.net",
+  "strategy": "mobile",
+  "measuredAt": "2026-12-23T21:37:00Z",
+  "lighthouseVersion": "13.6.0",
+  "source": "Global Mobile Audit (6 Regions)",
+  "pages": {
+    "/": {
+      "scores": {
+        "performance": 100,
+        "accessibility": null,
+        "bestPractices": null,
+        "seo": null
+      },
+      "metrics": {
+        "fcp": "0.89s",
+        "lcp": "0.89s",
+        "tbt": "22ms",
+        "cls": "0"
+      }
+    }
+  }
+}

@@ -1,11 +1,13 @@
 ---
 import NavHeader from "../components/NavHeader.astro";
+import LighthouseBadge from "../components/LighthouseBadge.astro";
 interface Props {
   title: string;
   description?: string;
 }
 
 const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
+const currentYear = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -43,6 +45,12 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
       <NavHeader />
     </header>
     <slot />
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span class="footer-copy">© {currentYear} Brendan Rae</span>
+        <LighthouseBadge />
+      </div>
+    </footer>
   </body>
 
   <style is:global>
@@ -160,6 +168,33 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
     }
     .no-scroll {
       overflow: hidden;
+    }
+    .site-footer {
+      margin-top: auto;
+      padding: 2rem 0 2.5rem;
+      border-top: 1px solid var(--card-border);
+    }
+    .site-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    @media only screen and (max-width: 640px) {
+      .site-footer-inner {
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+    @media print {
+      .site-footer {
+        display: none !important;
+      }
     }
   </style>
 
