@@ -1,6 +1,11 @@
 ---
+import { getCollection } from "astro:content";
 import MainLayout from "../layouts/MainLayout.astro";
 import Card from "../components/Card.astro";
+
+const latestPost = (
+  await getCollection("blog", ({ data }) => !data.draft)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())[0];
 ---
 
 <MainLayout title="Brendan Rae | Software Engineer">
@@ -39,6 +44,45 @@ import Card from "../components/Card.astro";
         <a href="/about" class="cta-button secondary">About Me</a>
       </div>
     </div>
+
+    {
+      latestPost && (
+        <section class="featured-blog-section" aria-label="Latest blog post">
+          <div class="section-heading">
+            <h2>Latest Writing</h2>
+            <a href="/blog" class="view-all-link">
+              View all posts →
+            </a>
+          </div>
+          <a href={`/blog/${latestPost.slug}`} class="featured-post-card">
+            <div class="featured-post-meta">
+              <span>
+                {latestPost.data.pubDate.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                  timeZone: "UTC",
+                })}
+              </span>
+              <span class="meta-dot" aria-hidden="true">
+                ·
+              </span>
+              <span>{latestPost.data.readTime}</span>
+            </div>
+            <h3>{latestPost.data.title}</h3>
+            <p>{latestPost.data.description}</p>
+            <div class="featured-post-footer">
+              <div class="featured-tags">
+                {latestPost.data.tags.slice(0, 4).map((tag) => (
+                  <span class="featured-tag">{tag}</span>
+                ))}
+              </div>
+              <span class="featured-read-more">Read article →</span>
+            </div>
+          </a>
+        </section>
+      )
+    }
 
     <div class="connect-section">
       <h2>Connect with me</h2>
@@ -202,6 +246,131 @@ import Card from "../components/Card.astro";
     transform: translateY(-2px);
     background: var(--secondary-accent);
     border-color: rgba(99, 102, 241, 0.3);
+  }
+  .featured-blog-section {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .section-heading h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .view-all-link {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: rgb(var(--accent));
+    text-decoration: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .view-all-link {
+      color: var(--accent-light);
+    }
+  }
+  .view-all-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .featured-post-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.65rem 1.85rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 4px 20px -2px var(--shadow-color);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s;
+  }
+  .featured-post-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(99, 102, 241, 0.42);
+    box-shadow:
+      0 12px 30px -4px rgba(99, 102, 241, 0.15),
+      0 4px 12px -2px var(--shadow-color);
+  }
+  .featured-post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .meta-dot {
+    opacity: 0.5;
+  }
+  .featured-post-card h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+  }
+  .featured-post-card:hover h3 {
+    background-image: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .featured-post-card p {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .featured-post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+  }
+  .featured-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .featured-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.18rem 0.6rem;
+    border-radius: 9999px;
+    background: rgba(99, 102, 241, 0.1);
+    color: rgb(var(--accent));
+    border: 1px solid rgba(99, 102, 241, 0.22);
+  }
+  @media (prefers-color-scheme: dark) {
+    .featured-tag {
+      color: var(--accent-light);
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(129, 140, 248, 0.28);
+    }
+  }
+  .featured-read-more {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: rgb(var(--accent));
+  }
+  @media (prefers-color-scheme: dark) {
+    .featured-read-more {
+      color: var(--accent-light);
+    }
   }
   .connect-section {
     width: 100%;

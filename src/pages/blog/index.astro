@@ -1,0 +1,282 @@
+---
+import { getCollection } from "astro:content";
+import MainLayout from "../../layouts/MainLayout.astro";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+---
+
+<MainLayout
+  title="Blog | Brendan Rae"
+  description="Engineering write-ups on cloud architecture, serverless AWS systems, RAG pipelines, and AI-assisted development."
+>
+  <main class="blog-index">
+    <header class="blog-hero">
+      <h1>Engineering <span class="text-gradient">Blog</span></h1>
+      <p class="subtitle">
+        Architecture deep dives, serverless experiments, and lessons learned
+        building cloud-native and AI-powered systems.
+      </p>
+    </header>
+
+    <section class="posts-list" aria-label="Blog posts">
+      {
+        posts.map((post) => (
+          <article class="post-card">
+            <a href={`/blog/${post.slug}`} class="post-card-link">
+              <div class="post-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span class="dot" aria-hidden="true">
+                  ·
+                </span>
+                <span>{post.data.readTime}</span>
+                {post.data.status && (
+                  <span class="status-pill">{post.data.status}</span>
+                )}
+              </div>
+
+              <h2>{post.data.title}</h2>
+              <p class="post-desc">{post.data.description}</p>
+
+              <div class="post-footer">
+                <div class="tag-row">
+                  {post.data.tags.map((tag) => (
+                    <span class="tag-pill">{tag}</span>
+                  ))}
+                </div>
+                <span class="read-more">
+                  Read article
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="arrow-icon"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </span>
+              </div>
+            </a>
+          </article>
+        ))
+      }
+    </section>
+  </main>
+</MainLayout>
+
+<style>
+  .blog-index {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 0.5rem 5rem;
+    animation: fadeInAnimation ease-out 0.55s;
+  }
+
+  .blog-hero {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 3rem;
+  }
+
+  .blog-hero h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin: 0 0 0.9rem;
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px -2px var(--shadow-color);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s;
+  }
+
+  .post-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(99, 102, 241, 0.42);
+    box-shadow:
+      0 14px 32px -6px rgba(99, 102, 241, 0.14),
+      0 4px 12px -2px var(--shadow-color);
+  }
+
+  .post-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.85rem 2rem;
+    text-decoration: none;
+    color: var(--text-color);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .dot {
+    opacity: 0.5;
+  }
+
+  .status-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.18rem 0.6rem;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    margin-left: 0.25rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .status-pill {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+  }
+
+  .post-card h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.8vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    transition: color 0.25s;
+  }
+
+  .post-card:hover h2 {
+    background-image: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .post-desc {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tag-pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    background: rgba(99, 102, 241, 0.1);
+    color: rgb(var(--accent));
+    border: 1px solid rgba(99, 102, 241, 0.22);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-pill {
+      color: var(--accent-light);
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(129, 140, 248, 0.28);
+    }
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgb(var(--accent));
+    white-space: nowrap;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .read-more {
+      color: var(--accent-light);
+    }
+  }
+
+  .arrow-icon {
+    transition: transform 0.2s ease;
+  }
+
+  .post-card:hover .arrow-icon {
+    transform: translateX(4px);
+  }
+
+  @keyframes fadeInAnimation {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media only screen and (max-width: 700px) {
+    .blog-index {
+      padding: 2rem 0 4rem;
+    }
+    .post-card-link {
+      padding: 1.4rem 1.35rem;
+    }
+  }
+</style>
