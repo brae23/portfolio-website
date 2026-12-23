@@ -1,14 +1,25 @@
 ---
-
+import { Picture } from "astro:assets";
+import navHeadshot from "../assets/headshot2_cropped_circle.webp";
 ---
 
 <div class="nav-container">
   <div class="main-div">
     <a href="/" class="logo-link">
-      <img
+      <Picture
         class="profile-img"
-        src="/headshot2_cropped_circle.webp"
+        src={navHeadshot}
+        formats={["avif"]}
+        fallbackFormat="webp"
+        widths={[44, 88, 132]}
+        sizes="44px"
+        width={44}
+        height={44}
+        quality={80}
         alt="Brendan Rae profile"
+        loading="eager"
+        decoding="async"
+        pictureAttributes={{ style: "display: contents;" }}
       />
       <h3>Brendan Rae</h3>
     </a>
@@ -100,7 +111,7 @@
   .logo-link:hover {
     transform: scale(1.02);
   }
-  img {
+  .logo-link :global(img) {
     border-radius: 50%;
     height: 44px;
     width: 44px;
@@ -109,7 +120,7 @@
     transition: border-color 0.3s;
     object-fit: cover;
   }
-  .logo-link:hover img {
+  .logo-link:hover :global(img) {
     border-color: rgb(var(--accent));
   }
   h3 {

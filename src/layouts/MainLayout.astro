@@ -17,18 +17,31 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <!-- Google Fonts -->
+    <!-- Google Fonts (non-render-blocking variable fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Outfit:wght@600..800&display=swap"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Outfit:wght@600..800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.setAttribute('media','all')"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Outfit:wght@600..800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
-  <header>
-    <NavHeader />
-  </header>
   <body>
+    <header>
+      <NavHeader />
+    </header>
     <slot />
   </body>
 
@@ -54,10 +67,7 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
         );
         --secondary-accent: #1e293b;
         --shadow-color: rgba(0, 0, 0, 0.4);
-      }
-      html {
-        background: #0b0f19;
-        background-image: radial-gradient(
+        --bg-gradient: radial-gradient(
             at 0% 0%,
             rgba(99, 102, 241, 0.12) 0px,
             transparent 50%
@@ -67,7 +77,6 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
             rgba(236, 72, 153, 0.08) 0px,
             transparent 50%
           );
-        background-attachment: fixed;
       }
     }
     @media (prefers-color-scheme: light) {
@@ -85,10 +94,7 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
         );
         --secondary-accent: #f1f5f9;
         --shadow-color: rgba(0, 0, 0, 0.05);
-      }
-      html {
-        background: #f8fafc;
-        background-image: radial-gradient(
+        --bg-gradient: radial-gradient(
             at 0% 0%,
             rgba(99, 102, 241, 0.06) 0px,
             transparent 50%
@@ -98,13 +104,22 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
             rgba(236, 72, 153, 0.05) 0px,
             transparent 50%
           );
-        background-attachment: fixed;
       }
     }
     html {
-      font-family: "Inter", system-ui, sans-serif;
+      background-color: var(--background-color);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, sans-serif;
       scroll-behavior: smooth;
       color: var(--text-color);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: var(--bg-gradient);
     }
     h1,
     h2,
@@ -112,7 +127,8 @@ const { title, description = "Brendan Rae's portfolio website" } = Astro.props;
     h4,
     h5,
     h6 {
-      font-family: "Outfit", sans-serif;
+      font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
     }
     body {
       margin: auto;

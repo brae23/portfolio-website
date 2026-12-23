@@ -1,6 +1,9 @@
 ---
+import { Picture } from "astro:assets";
 import MainLayout from "../layouts/MainLayout.astro";
 import TechStack from "../components/TechStack.astro";
+import aboutProfileImg from "../assets/_DSC2478.webp";
+import acadiaVistaImg from "../assets/acadia_vista_1.webp";
 ---
 
 <MainLayout title="About me | Brendan Rae">
@@ -13,10 +16,21 @@ import TechStack from "../components/TechStack.astro";
         </p>
       </div>
       <div class="img-wrapper">
-        <img
-          src="/_DSC2478.webp"
+        <Picture
+          src={aboutProfileImg}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          widths={[240, 360, 480, 640]}
+          sizes="(max-width: 850px) 240px, 320px"
+          width={320}
+          height={480}
+          quality={80}
           alt="Brendan Rae Profile"
           class="profile-img"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          pictureAttributes={{ style: "display: contents;" }}
         />
       </div>
     </div>
@@ -34,10 +48,20 @@ import TechStack from "../components/TechStack.astro";
 
     <div class="content-container reverse">
       <div class="img-wrapper">
-        <img
-          src="/acadia_vista_1.webp"
+        <Picture
+          src={acadiaVistaImg}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          widths={[360, 540, 720, 960]}
+          sizes="(max-width: 850px) 90vw, 480px"
+          width={600}
+          height={400}
+          quality={80}
           alt="Brendan Rae at Acadia National Park"
           class="acadia-vista-img"
+          loading="lazy"
+          decoding="async"
+          pictureAttributes={{ style: "display: contents;" }}
         />
       </div>
       <div class="text-container">
@@ -56,7 +80,6 @@ import TechStack from "../components/TechStack.astro";
 
 <style>
   main {
-    animation: fadeInAnimation ease-out 0.6s;
     padding: 3rem 1rem;
     margin: auto;
     max-width: 1100px;
@@ -78,7 +101,7 @@ import TechStack from "../components/TechStack.astro";
     display: flex;
     justify-content: center;
   }
-  .img-wrapper img {
+  .img-wrapper :global(img) {
     border-radius: 16px;
     border: 1px solid var(--card-border);
     box-shadow: 0 10px 30px -10px var(--shadow-color);
@@ -86,15 +109,17 @@ import TechStack from "../components/TechStack.astro";
     height: auto;
     transition: transform 0.3s ease;
   }
-  .img-wrapper img:hover {
+  .img-wrapper :global(img):hover {
     transform: scale(1.02);
   }
-  .profile-img {
+  .img-wrapper :global(.profile-img) {
     max-height: 480px;
+    width: auto;
     object-fit: cover;
   }
-  .acadia-vista-img {
+  .img-wrapper :global(.acadia-vista-img) {
     max-height: 400px;
+    width: auto;
     object-fit: cover;
   }
   .text-container {
@@ -131,17 +156,6 @@ import TechStack from "../components/TechStack.astro";
     width: 100%;
   }
 
-  @keyframes fadeInAnimation {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   @media only screen and (max-width: 850px) {
     main {
       gap: 4rem;
@@ -156,8 +170,8 @@ import TechStack from "../components/TechStack.astro";
     .text-container {
       align-items: center;
     }
-    .profile-img,
-    .acadia-vista-img {
+    .img-wrapper :global(.profile-img),
+    .img-wrapper :global(.acadia-vista-img) {
       max-height: 350px;
     }
   }

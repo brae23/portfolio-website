@@ -12,7 +12,14 @@ const { href, title, body, img_src, img_alt } = Astro.props;
 
 <li class="link-card">
   <a href={href} target="_blank" rel="noopener noreferrer">
-    <img src={img_src} alt={img_alt} />
+    <img
+      src={img_src}
+      alt={img_alt}
+      width="64"
+      height="64"
+      loading="lazy"
+      decoding="async"
+    />
     <h2>{title}</h2>
     <p>{body}</p>
   </a>

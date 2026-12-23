@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
+import { Picture } from "astro:assets";
 import MainLayout from "../layouts/MainLayout.astro";
 import Card from "../components/Card.astro";
+import heroProfileImg from "../assets/_DSC2847.webp";
 
 const latestPost = (
   await getCollection("blog", ({ data }) => !data.draft)
@@ -12,10 +14,21 @@ const latestPost = (
   <main>
     <div class="hero-section">
       <div class="img-wrapper">
-        <img
-          src="/_DSC2847.webp"
+        <Picture
+          src={heroProfileImg}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          widths={[240, 360, 480, 640]}
+          sizes="(max-width: 800px) 40vw, 320px"
+          width={320}
+          height={480}
+          quality={80}
           alt="Brendan Rae Profile"
           class="profile-img"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          pictureAttributes={{ style: "display: contents;" }}
         />
       </div>
       <h1>Hi, I'm <span class="name text-gradient">Brendan Rae</span></h1>
@@ -86,7 +99,7 @@ const latestPost = (
 
     <div class="connect-section">
       <h2>Connect with me</h2>
-      <div class="card-container">
+      <ul class="card-container">
         <Card
           href="https://github.com/brae23"
           title="Github"
@@ -101,7 +114,7 @@ const latestPost = (
           img_src="/linkedin.svg"
           img_alt="LinkedIn Logo"
         />
-      </div>
+      </ul>
     </div>
   </main>
 </MainLayout>
@@ -115,14 +128,14 @@ const latestPost = (
     flex-direction: column;
     align-items: center;
     gap: 4rem;
-    animation: fadeInAnimation ease-out 0.6s;
   }
   .img-wrapper {
+    width: 100%;
     flex: 1;
     display: flex;
     justify-content: center;
   }
-  .img-wrapper img {
+  .img-wrapper :global(img) {
     border-radius: 16px;
     border: 1px solid var(--card-border);
     box-shadow: 0 10px 30px -10px var(--shadow-color);
@@ -130,7 +143,7 @@ const latestPost = (
     height: auto;
     transition: transform 0.3s ease;
   }
-  .img-wrapper img:hover {
+  .img-wrapper :global(img):hover {
     transform: scale(1.02);
   } 
   .hero-section {
@@ -387,23 +400,14 @@ const latestPost = (
   }
   .card-container {
     width: 100%;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 2rem;
-  }
-
-  @keyframes fadeInAnimation {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   @media only screen and (max-width: 700px) {
