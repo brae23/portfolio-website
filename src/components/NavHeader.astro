@@ -9,7 +9,7 @@ import navHeadshot from "../assets/headshot2_cropped_circle.webp";
       <Picture
         class="profile-img"
         src={navHeadshot}
-        formats={["avif"]}
+        formats={["webp"]}
         fallbackFormat="webp"
         widths={[44, 88, 132]}
         sizes="44px"
@@ -21,7 +21,7 @@ import navHeadshot from "../assets/headshot2_cropped_circle.webp";
         decoding="async"
         pictureAttributes={{ style: "display: contents;" }}
       />
-      <h3>Brendan Rae</h3>
+      <span class="logo-text">Brendan Rae</span>
     </a>
     <nav class="desktop-nav">
       <a href="/">home</a>
@@ -123,8 +123,10 @@ import navHeadshot from "../assets/headshot2_cropped_circle.webp";
   .logo-link:hover :global(img) {
     border-color: rgb(var(--accent));
   }
-  h3 {
+  .logo-text {
     margin: 0;
+    font-family: "Outfit", "Outfit Fallback", system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
     font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: -0.03em;

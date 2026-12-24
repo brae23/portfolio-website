@@ -10,13 +10,16 @@ const latestPost = (
 ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())[0];
 ---
 
-<MainLayout title="Brendan Rae | Software Engineer">
+<MainLayout
+  title="Brendan Rae | Software Engineer"
+  description="Portfolio of Brendan Rae, Senior Software Engineer specializing in C# .NET, cloud-native microservices, AWS, and agentic AI engineering."
+>
   <main>
     <div class="hero-section">
       <div class="img-wrapper">
         <Picture
           src={heroProfileImg}
-          formats={["avif"]}
+          formats={["webp"]}
           fallbackFormat="webp"
           widths={[240, 360, 480, 640]}
           sizes="(max-width: 800px) 40vw, 320px"

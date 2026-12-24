@@ -116,6 +116,14 @@ jobs:
           let lighthouseVersion = existing.lighthouseVersion || "unknown";
           let succeeded = 0;
 
+          // Warm up headless Chrome so cold VM startup doesn't inflate route #1 TBT
+          try {
+            console.log("Warming up headless Chrome...");
+            auditRoute("/");
+          } catch (err) {
+            console.warn("Warmup warning (continuing):", err.message);
+          }
+
           for (const route of routes) {
             try {
               console.log(`Auditing ${route}...`);

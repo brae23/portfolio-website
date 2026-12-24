@@ -6,7 +6,10 @@ import aboutProfileImg from "../assets/_DSC2478.webp";
 import acadiaVistaImg from "../assets/acadia_vista_1.webp";
 ---
 
-<MainLayout title="About me | Brendan Rae">
+<MainLayout
+  title="About me | Brendan Rae"
+  description="About Brendan Rae — Senior Software Engineer, cloud modernization specialist, tech stack, and outdoor enthusiast."
+>
   <main>
     <div class="content-container">
       <div class="text-container">
@@ -18,7 +21,7 @@ import acadiaVistaImg from "../assets/acadia_vista_1.webp";
       <div class="img-wrapper">
         <Picture
           src={aboutProfileImg}
-          formats={["avif"]}
+          formats={["webp"]}
           fallbackFormat="webp"
           widths={[240, 360, 480, 640]}
           sizes="(max-width: 850px) 240px, 320px"
@@ -50,7 +53,7 @@ import acadiaVistaImg from "../assets/acadia_vista_1.webp";
       <div class="img-wrapper">
         <Picture
           src={acadiaVistaImg}
-          formats={["avif"]}
+          formats={["webp"]}
           fallbackFormat="webp"
           widths={[360, 540, 720, 960]}
           sizes="(max-width: 850px) 90vw, 480px"
@@ -115,11 +118,13 @@ import acadiaVistaImg from "../assets/acadia_vista_1.webp";
   .img-wrapper :global(.profile-img) {
     max-height: 480px;
     width: auto;
+    aspect-ratio: 2 / 3;
     object-fit: cover;
   }
   .img-wrapper :global(.acadia-vista-img) {
     max-height: 400px;
     width: auto;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
   }
   .text-container {
