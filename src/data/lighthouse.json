@@ -1,106 +1,106 @@
 {
   "siteUrl": "https://brendanrae.net",
   "strategy": "mobile",
-  "measuredAt": "2026-12-24T16:37:52.037Z",
-  "lighthouseVersion": "12.8.2",
+  "measuredAt": "2026-12-24T17:27:33.578Z",
+  "lighthouseVersion": "13.9.1",
   "source": "Lighthouse Mobile Audit",
   "pages": {
     "/": {
       "scores": {
-        "performance": 99,
+        "performance": 76,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.68s",
-        "lcp": "1.68s",
-        "tbt": "15ms",
+        "fcp": "1.77s",
+        "lcp": "1.77s",
+        "tbt": "1.06s",
         "cls": "0"
       }
     },
     "/about": {
       "scores": {
-        "performance": 99,
+        "performance": 92,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.67s",
-        "lcp": "1.67s",
+        "fcp": "1.14s",
+        "lcp": "1.14s",
         "tbt": "0ms",
-        "cls": "0"
+        "cls": "0.18"
       }
     },
     "/resume": {
       "scores": {
-        "performance": 98,
-        "accessibility": 87,
+        "performance": 99,
+        "accessibility": 84,
         "bestPractices": 100,
         "seo": 91
       },
       "metrics": {
-        "fcp": "1.82s",
-        "lcp": "1.82s",
-        "tbt": "25ms",
-        "cls": "0.001"
+        "fcp": "1.57s",
+        "lcp": "1.57s",
+        "tbt": "0ms",
+        "cls": "0.048"
       }
     },
     "/blog": {
       "scores": {
-        "performance": 99,
+        "performance": 92,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.78s",
-        "lcp": "1.78s",
-        "tbt": "5ms",
-        "cls": "0"
+        "fcp": "1.04s",
+        "lcp": "1.04s",
+        "tbt": "0ms",
+        "cls": "0.184"
       }
     },
     "/blog/brilliantly-dumb-show-rag-architecture": {
       "scores": {
-        "performance": 95,
+        "performance": 100,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "2.31s",
-        "lcp": "2.35s",
-        "tbt": "11ms",
+        "fcp": "1.13s",
+        "lcp": "1.13s",
+        "tbt": "7ms",
         "cls": "0"
       }
     },
     "/blog/from-47-to-100-lighthouse-performance": {
       "scores": {
-        "performance": 95,
+        "performance": 97,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "2.30s",
-        "lcp": "2.48s",
-        "tbt": "60ms",
-        "cls": "0"
+        "fcp": "1.08s",
+        "lcp": "1.08s",
+        "tbt": "0ms",
+        "cls": "0.104"
       }
     },
     "/blog/hardening-rag-against-prompt-injection-and-token-abuse": {
       "scores": {
-        "performance": 96,
+        "performance": 90,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "2.29s",
-        "lcp": "2.33s",
-        "tbt": "17ms",
-        "cls": "0"
+        "fcp": "1.13s",
+        "lcp": "1.13s",
+        "tbt": "0ms",
+        "cls": "0.198"
       }
     }
   }
