@@ -454,6 +454,24 @@
           <div class="timeline-item">
             <div class="tl-header">
               <div class="tl-meta">
+                <span class="tl-title">Serverless Podcast RAG Archive &amp; AI Search</span>
+                <span class="tl-company">Side Project &mdash; Cloudflare Pages, AWS Lambda &amp; Neon pgvector</span>
+              </div>
+              <span class="tl-date">Dec 2026 – Present</span>
+            </div>
+            <ul class="tl-bullets">
+              <li>Architected an end-to-end Retrieval-Augmented Generation (RAG) search and streaming Q&amp;A platform for a 376-episode podcast catalog, pairing a resumable local GPU ingestion pipeline (WhisperX, Pyannote diarization, and hybrid semantic chunking) with a Neon PostgreSQL (pgvector HNSW) vector store.</li>
+              <li>Engineered a near-zero-cost (~$0–$2/mo) serverless serving stack deploying an Astro SSG frontend and /api/* SSE proxy on Cloudflare Pages in front of a Terraform-provisioned AWS Lambda Container (FastAPI + Lambda Web Adapter) backed by AWS SSM Parameter Store secrets.</li>
+              <li>Implemented defense-in-depth security and data workflows, including X-Origin-Verify origin protection, atomic PostgreSQL rate-limiting circuit breakers via CF-Connecting-IP HMAC hashing, and decoupled speaker metadata enabling SQL-only attribution fixes without re-embedding.</li>
+            </ul>
+            <div class="tags" style="margin-top:0.25rem">
+              <span class="tag-accent">Python</span><span class="tag-accent">FastAPI</span><span class="tag-accent">AWS Lambda</span><span class="tag-accent">Cloudflare Pages</span><span class="tag-accent">Terraform</span><span class="tag-accent">pgvector</span><span class="tag-accent">OpenAI API</span><span class="tag-accent">Astro</span>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="tl-header">
+              <div class="tl-meta">
                 <span class="tl-title">Portfolio Website Development</span>
                 <span class="tl-company">Side Project &mdash; Astro</span>
               </div>

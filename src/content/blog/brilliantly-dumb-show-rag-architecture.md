@@ -1,9 +1,10 @@
 ---
 title: "Building a Near-Zero-Cost Serverless RAG Archive for The Brilliantly Dumb Show"
-description: "How I architected a hardened, speaker-attributed podcast search and streaming AI Q&A system on AWS Lambda, CloudFront, Neon pgvector, and local GPU ingestion—engineered to run for ~$0–$2/month in cloud compute."
+description: "How I architected a hardened, speaker-attributed podcast search and streaming AI Q&A system on Cloudflare Pages, AWS Lambda, Neon pgvector, and local GPU ingestion—engineered to run for ~$0–$2/month in cloud compute."
 pubDate: 2026-12-23
 tags:
   - AWS
+  - Cloudflare
   - RAG
   - Serverless
   - Terraform
@@ -21,14 +22,14 @@ draft: false
     I built an end-to-end Retrieval-Augmented Generation (RAG) archive for <em>The Brilliantly Dumb Show</em> podcast so listeners, hosts, and producers can ask natural-language questions across years of episodes and get real-time, cited answers linked to the exact YouTube timestamp.
   </p>
   <p style="margin-bottom: 0;">
-    The stack pairs an <strong>offline local GPU ingestion pipeline</strong> (WhisperX + Pyannote + hybrid semantic chunking) with a <strong>Terraform-provisioned serverless AWS serving layer</strong> (CloudFront + Private S3 + AWS Lambda Container with native SSE streaming) backed by <strong>Neon PostgreSQL (<code>pgvector</code>)</strong>—designed for near-zero monthly cloud compute costs and production-grade security guardrails.
+    The stack pairs an <strong>offline local GPU ingestion pipeline</strong> (WhisperX + Pyannote + hybrid semantic chunking) with a <strong>serverless serving layer</strong> (Cloudflare Pages + Pages Functions + Terraform-provisioned AWS Lambda Container with native SSE streaming) backed by <strong>Neon PostgreSQL (<code>pgvector</code>)</strong>—designed for near-zero monthly cloud compute costs and production-grade security guardrails.
   </p>
 </div>
 
 <div class="stats-grid">
   <div class="stat-card">
     <span class="stat-value">~$0–$2/mo</span>
-    <span class="stat-label">Projected AWS compute (vs. ~$26–$30/mo ALB + Fargate)</span>
+    <span class="stat-label">Projected cloud compute (vs. ~$26–$30/mo ALB + Fargate)</span>
   </div>
   <div class="stat-card">
     <span class="stat-value">$0 GPU</span>
@@ -58,7 +59,7 @@ I originally started this as a side project to get hands-on with RAG beyond toy 
 
 At the same time, I am working toward my **AWS Certified Solutions Architect – Associate (SAA-C03)** and **AI Developer Professional** certifications (with formal exam studying paused until after the new year). Rather than letting those cloud and AI concepts sit in flashcard decks, I used this project to apply them end-to-end—and to push agentic AI coding tools (**Gemini Neon** and **Helium**, using the **Antigravity** harness) to see what it takes to ship a genuinely secure, scalable, low-cost cloud RAG system.
 
-> **Launch Note:** The full application and Terraform infrastructure are built and verified locally, and production deployment to AWS is right around the corner once I pick out and purchase a domain. I plan to update this post—or publish a follow-up—with real AWS billing, OpenAI spend, and latency telemetry after a few months in production.
+> **Launch Note:** The full application and Terraform infrastructure are built and verified locally, and production deployment to Cloudflare Pages and AWS is right around the corner once I pick out and purchase a domain. I plan to update this post—or publish a follow-up—with real AWS billing, OpenAI spend, and latency telemetry after a few months in production.
 
 <!--
 SCREENSHOT SLOT — Live Search UI & Example Q&A:
@@ -74,10 +75,10 @@ Once screenshots of real Q&A queries (e.g., a classic Joe contradiction or Mikey
 The core architectural choice was splitting the system into **two completely decoupled halves** bridged by **Neon PostgreSQL with `pgvector`**:
 
 1. **Offline Local GPU Ingestion (`services/ingestion`):** Runs asynchronously on a local RTX 4060 to transcribe, diarize, semantically chunk, embed, and resolve speakers across the YouTube catalog with zero cloud GPU costs.
-2. **Serverless Serving Stack (`apps/web`, `services/query_api`, `infrastructure/`):** A Terraform-managed AWS footprint serving a static Astro frontend and a streaming FastAPI backend under one HTTPS CloudFront origin that scales cleanly to zero when idle.
+2. **Serverless Serving Stack (`apps/web`, `services/query_api`, `infrastructure/`):** A **Cloudflare Pages** edge frontend hosting the static Astro site and an `/api/*` Pages Function proxy in front of a Terraform-managed **AWS Lambda** streaming FastAPI backend—all under one HTTPS origin that scales cleanly to zero when idle.
 
 <div class="diagram-card">
-<svg viewBox="0 0 820 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram showing offline local GPU ingestion feeding Neon pgvector and a serverless AWS CloudFront, S3, and Lambda serving stack">
+<svg viewBox="0 0 820 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram showing offline local GPU ingestion feeding Neon pgvector and a serverless Cloudflare Pages and AWS Lambda serving stack">
   <defs>
     <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#6366f1" />
@@ -108,22 +109,23 @@ The core architectural choice was splitting the system into **two completely dec
   <rect x="334" y="144" width="248" height="24" rx="6" fill="var(--background-color)" stroke="var(--card-border)" stroke-width="1" />
   <text x="458" y="160" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10.5" font-weight="500">Async gpt-4o Speaker SQL UPDATE</text>
   <rect x="14" y="214" width="580" height="220" rx="14" fill="var(--secondary-accent)" fill-opacity="0.45" stroke="var(--card-border)" stroke-width="1.5" />
-  <text x="30" y="238" fill="var(--text-muted)" font-family="Outfit, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.06em">SERVERLESS AWS SERVING STACK · TERRAFORM · ~$0–$2/MO</text>
+  <text x="30" y="238" fill="var(--text-muted)" font-family="Outfit, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.06em">SERVERLESS SERVING STACK · CLOUDFLARE PAGES + AWS LAMBDA · ~$0–$2/MO</text>
   <rect x="30" y="292" width="100" height="66" rx="10" fill="var(--background-color)" stroke="var(--card-border)" stroke-width="1.5" />
   <text x="80" y="321" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">Browser</text>
   <text x="80" y="339" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="11">HTTPS + SSE</text>
   <line x1="130" y1="325" x2="158" y2="325" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#arrow)" />
   <rect x="162" y="280" width="152" height="90" rx="10" fill="var(--background-color)" stroke="url(#accentGrad)" stroke-width="1.8" />
-  <text x="238" y="308" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">CloudFront CDN</text>
-  <text x="238" y="327" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10.8">OAC · CSP / HSTS</text>
-  <text x="238" y="344" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10.8">X-Origin-Verify</text>
+  <text x="238" y="308" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">Cloudflare Pages</text>
+  <text x="238" y="327" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10.4">CSP/HSTS · Edge WAF</text>
+  <text x="238" y="344" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10.2">Pages Fn · X-Origin-Verify</text>
   <path d="M 314 304 L 344 304 L 344 282 L 372 282" fill="none" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#arrow)" />
   <text x="344" y="274" text-anchor="middle" fill="var(--text-muted)" font-family="monospace" font-size="10.5">/*</text>
   <rect x="376" y="252" width="202" height="60" rx="10" fill="var(--background-color)" stroke="var(--card-border)" stroke-width="1.5" />
-  <text x="477" y="278" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">Private S3 Bucket</text>
-  <text x="477" y="297" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="11">Astro SSG (/ &amp; /admin)</text>
+  <text x="477" y="278" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">Astro SSG Assets</text>
+  <text x="477" y="297" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="11">$0/mo · / &amp; /admin</text>
   <path d="M 314 346 L 344 346 L 344 374 L 372 374" fill="none" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#arrow)" />
   <text x="343" y="392" text-anchor="middle" fill="var(--text-muted)" font-family="monospace" font-size="10.5">/api/*</text>
+  <text x="343" y="406" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="9.5">Pages Fn</text>
   <rect x="376" y="330" width="202" height="88" rx="10" fill="var(--background-color)" stroke="url(#accentGrad)" stroke-width="1.8" />
   <text x="477" y="356" text-anchor="middle" fill="var(--text-color)" font-family="Outfit, sans-serif" font-size="13" font-weight="700">AWS Lambda Container</text>
   <text x="477" y="375" text-anchor="middle" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="11">FastAPI + Web Adapter</text>
@@ -148,14 +150,14 @@ The core architectural choice was splitting the system into **two completely dec
   <path d="M 578 370 L 618 370 L 618 298 L 636 298" fill="none" stroke="#8b5cf6" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)" />
   <line x1="640" y1="396" x2="582" y2="396" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowMuted)" />
 </svg>
-<p class="diagram-caption">Decoupled two-half architecture: offline RTX 4060 ingestion populates Neon <code>pgvector</code>, while CloudFront, S3, and Lambda Web Adapter serve streaming RAG queries at near-zero idle cost.</p>
+<p class="diagram-caption">Decoupled two-half architecture: offline RTX 4060 ingestion populates Neon <code>pgvector</code>, while Cloudflare Pages, Pages Functions, and AWS Lambda Web Adapter serve streaming RAG queries at near-zero idle cost.</p>
 </div>
 
 ---
 
 ## How It Achieves Near-Zero Cloud Compute Cost
 
-One of my primary goals was proving that an AI-powered search experience doesn't need a $30–$100/month cloud bill just to stay online. Every infrastructure choice in `infrastructure/` (provisioned via Terraform) was made with idle cost and operational simplicity in mind:
+One of my primary goals was proving that an AI-powered search experience doesn't need a $30–$100/month cloud bill just to stay online. Every infrastructure choice—splitting edge hosting onto Cloudflare Pages and backend compute onto Terraform-provisioned AWS Lambda—was made with idle cost and operational simplicity in mind:
 
 ### 1. AWS Lambda Container + Web Adapter Instead of ALB + ECS Fargate
 The textbook way to deploy a FastAPI service with Server-Sent Events (SSE) token streaming on AWS is an Application Load Balancer in front of an ECS Fargate task. Even at minimal sizing, an always-on ALB + Fargate pair runs roughly **~$26–$30/month** before a single user submits a query.
@@ -176,14 +178,14 @@ CMD ["uvicorn", "query_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 That gives me **native FastAPI + Uvicorn SSE streaming** (`POST /query/stream`) with zero Lambda-specific handler rewrites, a `512 MB` memory footprint, a `60s` timeout, and `reserved_concurrent_executions = 10` as a hard concurrency ceiling. Under expected community traffic (<150k requests/month), Lambda compute stays inside or barely above the free tier (**~$0–$2/month**).
 
-### 2. Single-Origin CloudFront + Private S3 + CloudFront Functions
-The frontend (`apps/web/`) is built with **Astro Static Site Generation (SSG)** and uploaded to a completely private S3 bucket locked down via **CloudFront Origin Access Control (OAC)** on `PriceClass_100`.
+### 2. Single-Origin Cloudflare Pages + Pages Functions Proxy ($0/mo)
+The frontend (`apps/web/`) is built with **Astro Static Site Generation (SSG)** and deployed directly to **Cloudflare Pages**—giving me **$0/month** hosting with Git-integrated auto-deploys, unlimited static bandwidth, custom domain TLS, and a free edge WAF.
 
-Two lightweight `cloudfront-js-2.0` CloudFront Functions sit at the edge:
-- **`astro-index-rewrite`:** Rewrites clean directory URLs like `/admin` to `/admin/index.html` on the S3 origin.
-- **`strip-api-prefix`:** Routes `/api/*` to the Lambda Function URL origin while stripping the `/api` prefix before forwarding (`/api/query/stream` → `/query/stream`).
+Edge routing and security headers live right alongside the frontend repo:
+- **`public/_headers`:** Enforces HSTS, a strict CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy` across all static routes (`/` and `/admin`).
+- **`functions/api/[[path]].ts`:** A lightweight Cloudflare Pages Function that streams `/api/*` requests straight to the AWS Lambda Function URL without buffering SSE tokens—stripping the `/api` prefix (`/api/query/stream` → `/query/stream`), injecting `X-Origin-Verify`, and forwarding the edge-verified `CF-Connecting-IP` header.
 
-Serving both the static frontend and the streaming backend through one CloudFront HTTPS origin eliminates CORS preflight overhead in production, avoids mixed-content issues, and keeps the architecture clean for attaching a custom domain.
+Serving both the static frontend and the streaming backend through one Cloudflare Pages HTTPS origin eliminates CORS preflight overhead in production, avoids mixed-content issues, and removes the operational boilerplate of managing S3 buckets, CloudFront distributions, OAC policies, and CloudFront Functions in Terraform.
 
 ### 3. Zero-Cost Secrets via AWS SSM Parameter Store
 Rather than paying per-secret monthly fees in AWS Secrets Manager—or worse, leaking credentials into Terraform state—all five runtime secrets (`database-url`, `openai-api-key`, `admin-api-key`, `origin-verify-secret`, and `ip-hash-secret`) live in **AWS SSM Parameter Store as `SecureString` parameters (Standard tier = $0/month)**.
@@ -240,9 +242,9 @@ When you expose an OpenAI-backed RAG endpoint to the public internet, security a
 
 | Layer | Control Implemented | Why It Matters |
 | :--- | :--- | :--- |
-| **Origin Protection** | CloudFront injects a high-entropy `X-Origin-Verify` header; FastAPI middleware validates it with `hmac.compare_digest` (rejecting direct Lambda URL hits with `403`). | Prevents attackers from bypassing CloudFront's edge headers and viewer IP injection by hitting the Lambda Function URL directly. |
-| **Edge Security Headers** | CloudFront Response Headers Policy enforcing HSTS, strict CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy`. | Hardens the static Astro app and API responses against XSS, clickjacking, and MIME sniffing; prod also disables FastAPI `/docs` and `/openapi.json`. |
-| **Non-Spoofable Rate Limiting** | Extracts viewer IP strictly from `CloudFront-Viewer-Address` (never spoofable `X-Forwarded-For`) and hashes it with an HMAC-SHA256 pepper (`ip-hash-secret`). | Enforces per-client limits without storing raw PII IP addresses in Postgres. |
+| **Origin Protection** | The Cloudflare Pages Function (`functions/api/[[path]].ts`) injects a high-entropy `X-Origin-Verify` header; FastAPI middleware validates it with `hmac.compare_digest` (rejecting direct Lambda URL hits with `403`). | Prevents attackers from bypassing Cloudflare's edge WAF, security headers, and viewer IP injection by hitting the Lambda Function URL directly. |
+| **Edge Security Headers** | Cloudflare Pages `public/_headers` (plus Pages Function response headers and free Edge WAF) enforcing HSTS, strict CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy`. | Hardens the static Astro app and API responses against XSS, clickjacking, and MIME sniffing; prod also disables FastAPI `/docs` and `/openapi.json`. |
+| **Non-Spoofable Rate Limiting** | Extracts viewer IP strictly from `CF-Connecting-IP` forwarded by the Cloudflare Pages Function (never spoofable `X-Forwarded-For`) and hashes it with an HMAC-SHA256 pepper (`ip-hash-secret`). | Enforces per-client limits without storing raw PII IP addresses in Postgres. |
 | **TOCTOU-Safe Circuit Breakers** | Atomic Postgres `INSERT ... ON CONFLICT DO UPDATE` fixed-window counters (`rate_limit_windows`) + Lambda `reserved_concurrent_executions = 10`. | Eliminates race conditions across stateless Lambda invocations; enforces per-user caps (`10/hr`, `30/day` RAG; `60/hr` search) and global daily circuit breakers (`1,000` RAG/day, `5,000` search/day). |
 | **Admin Hardening** | Constant-time `X-Admin-Key` verification plus a 15-minute lockout after 5 failed attempts per client hash. | Protects the `/admin` correction queue and analytics endpoints from brute-force attempts. |
 | **Prompt Injection Defense** | Wraps `<user_question>` and `<transcript_excerpts>` in explicit XML delimiters with system rules treating both strictly as untrusted data + inline `[1]`, `[2]` grounding. | Prevents malicious queries—or weird podcast transcripts—from hijacking the system prompt, while frontend HTML escaping and YouTube URL validation guard rendering. |
@@ -270,13 +272,13 @@ Here is where the tooling genuinely accelerated me—and where Senior Engineerin
 | **Database** | Neon PostgreSQL + `pgvector` (HNSW cosine index), `psycopg_pool` |
 | **Backend API** | FastAPI, Pydantic, Uvicorn, AWS Lambda Web Adapter (`RESPONSE_STREAM`) |
 | **Frontend** | Astro SSG, vanilla TypeScript & CSS (Light/Dark themes, `/admin` dashboard) |
-| **Infrastructure** | Terraform, AWS ECR, AWS Lambda, Private S3, CloudFront (OAC + Functions), SSM Parameter Store, CloudWatch |
+| **Infrastructure** | Cloudflare Pages (+ Pages Functions & WAF), Terraform, AWS ECR, AWS Lambda, SSM Parameter Store, CloudWatch |
 
 ---
 
 ## What's Next
 
-The immediate next milestone is choosing and registering a custom domain, applying the Terraform stack in AWS, and opening the archive up to listeners (and hopefully the *Brilliantly Dumb Show* crew!).
+The immediate next milestone is choosing and registering a custom domain, applying the Terraform backend stack in AWS, connecting Cloudflare Pages, and opening the archive up to listeners (and hopefully the *Brilliantly Dumb Show* crew!).
 
 Once it has been live for a few months, I plan to circle back—either by updating this post or writing a Part 2—with:
 - **Real production numbers:** Actual AWS monthly bills, OpenAI embedding/inference spend, and cold-start vs. warm SSE latency from CloudWatch and `query_logs`.

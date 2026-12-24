@@ -160,6 +160,24 @@ import MainLayout from "../layouts/MainLayout.astro";
           <div class="timeline-item">
             <div class="timeline-header">
               <div class="job-meta">
+                <span class="job-title">Serverless Podcast RAG Archive &amp; AI Search</span>
+                <span class="company">Side Project &mdash; Cloudflare Pages, AWS Lambda &amp; Neon pgvector</span>
+              </div>
+              <span class="duration">Dec 2026 – Present</span>
+            </div>
+            <ul class="achievements">
+              <li>Architected an end-to-end Retrieval-Augmented Generation (RAG) search and streaming Q&amp;A platform for a 376-episode podcast catalog, pairing a resumable local GPU ingestion pipeline (WhisperX, Pyannote diarization, and hybrid semantic chunking) with a Neon PostgreSQL (pgvector HNSW) vector store.</li>
+              <li>Engineered a near-zero-cost (~$0–$2/mo) serverless serving stack deploying an Astro SSG frontend and /api/* SSE proxy on Cloudflare Pages in front of a Terraform-provisioned AWS Lambda Container (FastAPI + Lambda Web Adapter) backed by AWS SSM Parameter Store secrets.</li>
+              <li>Implemented defense-in-depth security and data workflows, including X-Origin-Verify origin protection, atomic PostgreSQL rate-limiting circuit breakers via CF-Connecting-IP HMAC hashing, and decoupled speaker metadata enabling SQL-only attribution fixes without re-embedding.</li>
+            </ul>
+            <div class="tech-tags">
+              <span>Python</span><span>FastAPI</span><span>AWS Lambda</span><span>Cloudflare Pages</span><span>Terraform</span><span>pgvector</span><span>OpenAI API</span><span>Astro</span>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-header">
+              <div class="job-meta">
                 <span class="job-title">Portfolio Website Development</span>
                 <span class="company">Side Project &mdash; Astro</span>
               </div>
