@@ -1,36 +1,36 @@
 {
   "siteUrl": "https://brendanrae.net",
   "strategy": "mobile",
-  "measuredAt": "2026-12-24T17:27:33.578Z",
+  "measuredAt": "2026-12-24T20:14:57.964Z",
   "lighthouseVersion": "13.9.1",
   "source": "Lighthouse Mobile Audit",
   "pages": {
     "/": {
       "scores": {
-        "performance": 76,
+        "performance": 100,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.77s",
-        "lcp": "1.77s",
-        "tbt": "1.06s",
+        "fcp": "829ms",
+        "lcp": "829ms",
+        "tbt": "0ms",
         "cls": "0"
       }
     },
     "/about": {
       "scores": {
-        "performance": 92,
+        "performance": 100,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.14s",
-        "lcp": "1.14s",
+        "fcp": "1.01s",
+        "lcp": "1.01s",
         "tbt": "0ms",
-        "cls": "0.18"
+        "cls": "0"
       }
     },
     "/resume": {
@@ -41,24 +41,24 @@
         "seo": 91
       },
       "metrics": {
-        "fcp": "1.57s",
-        "lcp": "1.57s",
+        "fcp": "1.66s",
+        "lcp": "1.66s",
         "tbt": "0ms",
         "cls": "0.048"
       }
     },
     "/blog": {
       "scores": {
-        "performance": 92,
+        "performance": 100,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.04s",
-        "lcp": "1.04s",
+        "fcp": "1.02s",
+        "lcp": "1.02s",
         "tbt": "0ms",
-        "cls": "0.184"
+        "cls": "0"
       }
     },
     "/blog/brilliantly-dumb-show-rag-architecture": {
@@ -69,38 +69,38 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.13s",
-        "lcp": "1.13s",
-        "tbt": "7ms",
+        "fcp": "1.02s",
+        "lcp": "1.02s",
+        "tbt": "0ms",
         "cls": "0"
       }
     },
     "/blog/from-47-to-100-lighthouse-performance": {
       "scores": {
-        "performance": 97,
+        "performance": 100,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.08s",
-        "lcp": "1.08s",
+        "fcp": "1.01s",
+        "lcp": "1.01s",
         "tbt": "0ms",
-        "cls": "0.104"
+        "cls": "0"
       }
     },
     "/blog/hardening-rag-against-prompt-injection-and-token-abuse": {
       "scores": {
-        "performance": 90,
+        "performance": 100,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.13s",
-        "lcp": "1.13s",
+        "fcp": "1.04s",
+        "lcp": "1.04s",
         "tbt": "0ms",
-        "cls": "0.198"
+        "cls": "0"
       }
     }
   }
