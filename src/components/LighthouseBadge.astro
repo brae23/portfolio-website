@@ -18,7 +18,11 @@ interface PageAudit {
 
 const rawPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const pages = lighthouseData.pages as Record<string, PageAudit>;
-const matchedRoute = pages[rawPath] ? rawPath : "/";
+const matchedRoute = pages[rawPath]
+  ? rawPath
+  : rawPath.startsWith("/blog/") && pages["/blog"]
+    ? "/blog"
+    : "/";
 const audit = pages[matchedRoute] ?? pages["/"];
 
 const perfScore = audit.scores.performance ?? 0;
@@ -82,7 +86,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 16; // r = 16 -> ~100.53
           {lighthouseData.source} · {measuredDate}
         </div>
       </div>
-      <span class="lh-route-tag">{matchedRoute}</span>
+      <span class="lh-route-tag" title={matchedRoute}>{matchedRoute}</span>
     </div>
 
     <div
@@ -290,6 +294,11 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 16; // r = 16 -> ~100.53
     background: var(--secondary-accent);
     color: var(--text-muted);
     border: 1px solid var(--card-border);
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .lh-rings {

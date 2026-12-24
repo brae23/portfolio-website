@@ -26,74 +26,76 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Wait for production deploy to propagate
         if: github.event_name == 'push'
         run: sleep 90
 
-      - name: Run PageSpeed Insights mobile audits for all routes
+      - name: Install Lighthouse CLI
+        run: npm install -g lighthouse
+
+      - name: Run Lighthouse mobile audits for all routes
         env:
           SITE_URL: https://brendanrae.net
-          PSI_API_KEY: ${{ secrets.PSI_API_KEY }}
         run: |
           node - <<'EOF'
-          const fs = require("fs");
-          const path = require("path");
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+          const path = require("node:path");
 
           const siteUrl = process.env.SITE_URL.replace(/\/+$/, "");
-          const apiKey = process.env.PSI_API_KEY || "";
-          const routes = ["/", "/about", "/resume", "/blog"];
-          const categories = [
-            "performance",
-            "accessibility",
-            "best-practices",
-            "seo",
-          ];
+          const blogDir = path.join("src", "content", "blog");
+          const blogRoutes = fs.existsSync(blogDir)
+            ? fs
+                .readdirSync(blogDir)
+                .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"))
+                .filter((f) => {
+                  const content = fs.readFileSync(path.join(blogDir, f), "utf8");
+                  return !/^draft:\s*true\b/m.test(content);
+                })
+                .map((f) => `/blog/${f.replace(/\.(md|mdx)$/, "")}`)
+                .sort()
+            : [];
+          const routes = ["/", "/about", "/resume", "/blog", ...blogRoutes];
 
-          async function auditRoute(route) {
+          const scoreOf = (lhr, key) => {
+            const raw = lhr.categories?.[key]?.score;
+            return typeof raw === "number" ? Math.round(raw * 100) : null;
+          };
+
+          const fmtMs = (ms) => {
+            if (typeof ms !== "number") return "—";
+            return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`;
+          };
+
+          function auditRoute(route) {
             const targetUrl = `${siteUrl}${route === "/" ? "" : route}`;
-            const params = new URLSearchParams({
-              url: targetUrl,
-              strategy: "mobile",
-            });
-            for (const cat of categories) {
-              params.append("category", cat);
-            }
-            if (apiKey) {
-              params.set("key", apiKey);
-            }
-
-            const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`;
-            const res = await fetch(endpoint);
-            if (!res.ok) {
-              const body = await res.text();
-              throw new Error(`PSI API failed for ${route} (${res.status}): ${body.slice(0, 300)}`);
-            }
-            const json = await res.json();
-            const lhr = json.lighthouseResult;
-            if (!lhr) {
-              throw new Error(`Missing lighthouseResult for ${route}`);
-            }
-
-            const scoreOf = (key) => {
-              const raw = lhr.categories?.[key]?.score;
-              return typeof raw === "number" ? Math.round(raw * 100) : null;
-            };
-
-            const fmtMs = (ms) => {
-              if (typeof ms !== "number") return "—";
-              return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`;
-            };
-
+            const out = execFileSync(
+              "lighthouse",
+              [
+                targetUrl,
+                "--output=json",
+                "--quiet",
+                "--chrome-flags=--headless=new --no-sandbox --disable-gpu",
+                "--only-categories=performance,accessibility,best-practices,seo",
+              ],
+              { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 }
+            );
+            const lhr = JSON.parse(out);
             const clsVal = lhr.audits?.["cumulative-layout-shift"]?.numericValue;
 
             return {
               version: lhr.lighthouseVersion || "unknown",
               data: {
                 scores: {
-                  performance: scoreOf("performance"),
-                  accessibility: scoreOf("accessibility"),
-                  bestPractices: scoreOf("best-practices"),
-                  seo: scoreOf("seo"),
+                  performance: scoreOf(lhr, "performance"),
+                  accessibility: scoreOf(lhr, "accessibility"),
+                  bestPractices: scoreOf(lhr, "best-practices"),
+                  seo: scoreOf(lhr, "seo"),
                 },
                 metrics: {
                   fcp: fmtMs(lhr.audits?.["first-contentful-paint"]?.numericValue),
@@ -105,41 +107,42 @@ jobs:
             };
           }
 
-          (async () => {
-            const outPath = path.join("src", "data", "lighthouse.json");
-            const existing = fs.existsSync(outPath)
-              ? JSON.parse(fs.readFileSync(outPath, "utf8"))
-              : { pages: {} };
+          const outPath = path.join("src", "data", "lighthouse.json");
+          const existing = fs.existsSync(outPath)
+            ? JSON.parse(fs.readFileSync(outPath, "utf8"))
+            : { pages: {} };
 
-            const pages = { ...(existing.pages || {}) };
-            let lighthouseVersion = existing.lighthouseVersion || "unknown";
+          const pages = { ...(existing.pages || {}) };
+          let lighthouseVersion = existing.lighthouseVersion || "unknown";
+          let succeeded = 0;
 
-            for (const route of routes) {
-              try {
-                console.log(`Auditing ${route}...`);
-                const result = await auditRoute(route);
-                pages[route] = result.data;
-                lighthouseVersion = result.version;
-                console.log(`  ->`, JSON.stringify(result.data));
-              } catch (err) {
-                console.warn(`Warning: keeping previous data for ${route}:`, err.message);
-              }
+          for (const route of routes) {
+            try {
+              console.log(`Auditing ${route}...`);
+              const result = auditRoute(route);
+              pages[route] = result.data;
+              lighthouseVersion = result.version;
+              succeeded += 1;
+              console.log(`  ->`, JSON.stringify(result.data));
+            } catch (err) {
+              console.warn(`Warning: keeping previous data for ${route}:`, err.message);
             }
+          }
 
-            const payload = {
-              siteUrl,
-              strategy: "mobile",
-              measuredAt: new Date().toISOString(),
-              lighthouseVersion,
-              source: "PageSpeed Insights (Mobile)",
-              pages,
-            };
+          if (succeeded === 0) {
+            throw new Error("All Lighthouse route audits failed.");
+          }
 
-            fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
-          })().catch((err) => {
-            console.error(err);
-            process.exit(1);
-          });
+          const payload = {
+            siteUrl,
+            strategy: "mobile",
+            measuredAt: new Date().toISOString(),
+            lighthouseVersion,
+            source: "Lighthouse Mobile Audit",
+            pages,
+          };
+
+          fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
           EOF
 
       - name: Commit updated Lighthouse scores
