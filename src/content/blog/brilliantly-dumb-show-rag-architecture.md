@@ -13,7 +13,7 @@ tags:
   - AI Engineering
 readTime: "9 min read"
 repoUrl: "https://github.com/brae23/brilliantly-dumb-show-tracker"
-liveUrl: "https://bdshowarchive.com"
+liveUrl: "https://bdsarchive.com"
 status: "Live in Production"
 draft: false
 ---
@@ -21,7 +21,7 @@ draft: false
 <div class="tldr-box">
   <div class="tldr-label">Executive Summary</div>
   <p style="margin-bottom: 0.75rem;">
-    I built an end-to-end Retrieval-Augmented Generation (RAG) archive for <em>The Brilliantly Dumb Show</em> podcast—now live at <a href="https://bdshowarchive.com" target="_blank" rel="noopener noreferrer">bdshowarchive.com</a>—so listeners, hosts, and producers can ask natural-language questions across years of episodes and get real-time, cited answers linked to the exact YouTube timestamp.
+    I built an end-to-end Retrieval-Augmented Generation (RAG) archive for <em>The Brilliantly Dumb Show</em> podcast—now live at <a href="https://bdsarchive.com" target="_blank" rel="noopener noreferrer">bdsarchive.com</a>—so listeners, hosts, and producers can ask natural-language questions across years of episodes and get real-time, cited answers linked to the exact YouTube timestamp.
   </p>
   <p style="margin-bottom: 0;">
     The stack pairs an <strong>offline local GPU ingestion pipeline</strong> (WhisperX + Pyannote + hybrid semantic chunking) with a <strong>serverless serving layer</strong> (Cloudflare Pages + Pages Functions + Terraform-provisioned AWS Lambda Container with native SSE streaming) backed by <strong>Neon PostgreSQL (<code>pgvector</code>)</strong>—designed for near-zero monthly cloud compute costs and production-grade security guardrails.
@@ -61,7 +61,7 @@ I originally started this as a side project to get hands-on with RAG beyond toy 
 
 At the same time, I am working toward my **AWS Certified Solutions Architect – Associate (SAA-C03)** and **AI Developer Professional** certifications (with formal exam studying paused until after the new year). Rather than letting those cloud and AI concepts sit in flashcard decks, I used this project to apply them end-to-end—and to push agentic AI coding tools (**Gemini Neon** and **Helium**, using the **Antigravity** harness) to see what it takes to ship a genuinely secure, scalable, low-cost cloud RAG system.
 
-> **Live Update:** The archive is now live in production at **[bdshowarchive.com](https://bdshowarchive.com)**! I plan to follow up with real AWS billing, OpenAI spend, and latency telemetry after a few months of live traffic.
+> **Live Update:** The archive is now live in production at **[bdsarchive.com](https://bdsarchive.com)**! I plan to follow up with real AWS billing, OpenAI spend, and latency telemetry after a few months of live traffic.
 
 <!--
 SCREENSHOT SLOT — Live Search UI & Example Q&A:
@@ -280,9 +280,9 @@ Here is where the tooling genuinely accelerated me—and where Senior Engineerin
 
 ## What's Next
 
-Now that the archive is live at **[bdshowarchive.com](https://bdshowarchive.com)** (and hardened against prompt injection and token abuse—covered in [Part 2: Security Deep Dive](/blog/hardening-rag-against-prompt-injection-and-token-abuse)), the next focus areas are:
+Now that the archive is live at **[bdsarchive.com](https://bdsarchive.com)** (and hardened against prompt injection and token abuse—covered in [Part 2: Security Deep Dive](/blog/hardening-rag-against-prompt-injection-and-token-abuse)), the next focus areas are:
 - **Real production telemetry:** Publishing actual AWS monthly bills, OpenAI embedding/inference spend, and cold-start vs. warm SSE latency from CloudWatch and `query_logs` after a few months of live traffic.
 - **Live screenshots & favorite receipts:** Highlighting real-world queries showing the archive catching years-old podcast takes in action.
 - **Automated incremental ingestion:** Picking up newly published weekly episodes automatically so the archive stays up to date with minimal manual intervention.
 
-You can try the live archive at [bdshowarchive.com](https://bdshowarchive.com) or browse the entire codebase and Terraform configuration on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).
+You can try the live archive at [bdsarchive.com](https://bdsarchive.com) or browse the entire codebase and Terraform configuration on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).

@@ -12,7 +12,7 @@ tags:
   - Cloudflare
 readTime: "8 min read"
 repoUrl: "https://github.com/brae23/brilliantly-dumb-show-tracker"
-liveUrl: "https://bdshowarchive.com"
+liveUrl: "https://bdsarchive.com"
 status: "Part 2 · Security Deep Dive"
 draft: false
 ---
@@ -282,4 +282,4 @@ Security controls rot fast if they aren't tested. I added nine targeted `pytest`
 
 This hardening pass was a great reminder that securing an LLM application isn't really about writing a "cleverer" system prompt—it's about applying classic web and database security fundamentals (allowlists, strict boundaries, fail-fast config, output encoding, and resource budgets) around a probabilistic component that you treat as untrusted by default.
 
-You can try the hardened archive live at [bdshowarchive.com](https://bdshowarchive.com), and all of the code, SQL migrations, and security tests are available to inspect on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).
+You can try the hardened archive live at [bdsarchive.com](https://bdsarchive.com), and all of the code, SQL migrations, and security tests are available to inspect on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).
