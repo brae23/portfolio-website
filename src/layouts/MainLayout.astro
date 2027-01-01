@@ -130,6 +130,11 @@ const currentYear = new Date().getFullYear();
       descent-override: 25%;
       line-gap-override: 0%;
     }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
     html {
       background-color: var(--background-color);
       font-family: "Inter", "Inter Fallback", system-ui, -apple-system, BlinkMacSystemFont,

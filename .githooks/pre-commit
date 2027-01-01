@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -e
+
+# Only run the build + Playwright UI checks when site source, content, or UI tests changed
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
+if ! printf '%s\n' "$STAGED_FILES" | grep -Eq '^(src/|public/|tests/ui/|astro\.config\.mjs|playwright\.config\.ts)'; then
+  exit 0
+fi
+
+echo "Running pre-commit Astro build + Playwright UI layout checks..."
+ASTRO_TELEMETRY_DISABLED=1 npm run build
+npm run test:ui

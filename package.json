@@ -8,7 +8,10 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "prettier": "prettier --write . --plugin prettier-plugin-astro"
+    "prettier": "prettier --write . --plugin prettier-plugin-astro",
+    "test:ui": "playwright test",
+    "test:ui:build": "npm run build && playwright test",
+    "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\""
   },
   "dependencies": {
     "@astrojs/check": "^0.3.2",
@@ -16,6 +19,7 @@
     "typescript": "^5.2.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "prettier": "^3.0.3",
     "prettier-plugin-astro": "^0.12.1"
   },
