@@ -1,7 +1,7 @@
 {
   "siteUrl": "https://brendanrae.net",
   "strategy": "mobile",
-  "measuredAt": "2027-01-01T15:00:13.397Z",
+  "measuredAt": "2027-01-01T15:23:23.228Z",
   "lighthouseVersion": "13.9.1",
   "source": "Lighthouse Mobile Audit",
   "pages": {
@@ -13,24 +13,24 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "841ms",
-        "lcp": "841ms",
-        "tbt": "0ms",
+        "fcp": "838ms",
+        "lcp": "838ms",
+        "tbt": "34ms",
         "cls": "0"
       }
     },
     "/about": {
       "scores": {
-        "performance": 94,
+        "performance": 95,
         "accessibility": 95,
         "bestPractices": 100,
         "seo": 100
       },
       "metrics": {
-        "fcp": "988ms",
-        "lcp": "988ms",
+        "fcp": "1.01s",
+        "lcp": "1.01s",
         "tbt": "0ms",
-        "cls": "0.156"
+        "cls": "0.142"
       }
     },
     "/resume": {
@@ -41,8 +41,8 @@
         "seo": 91
       },
       "metrics": {
-        "fcp": "1.59s",
-        "lcp": "1.59s",
+        "fcp": "1.62s",
+        "lcp": "1.62s",
         "tbt": "0ms",
         "cls": "0.048"
       }
@@ -55,8 +55,8 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "965ms",
-        "lcp": "965ms",
+        "fcp": "989ms",
+        "lcp": "989ms",
         "tbt": "0ms",
         "cls": "0"
       }
@@ -69,9 +69,9 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.06s",
-        "lcp": "1.06s",
-        "tbt": "4ms",
+        "fcp": "1.08s",
+        "lcp": "1.08s",
+        "tbt": "0ms",
         "cls": "0"
       }
     },
@@ -83,8 +83,8 @@
         "seo": 100
       },
       "metrics": {
-        "fcp": "1.05s",
-        "lcp": "1.05s",
+        "fcp": "1.04s",
+        "lcp": "1.04s",
         "tbt": "0ms",
         "cls": "0"
       }
@@ -99,7 +99,7 @@
       "metrics": {
         "fcp": "1.07s",
         "lcp": "1.07s",
-        "tbt": "2ms",
+        "tbt": "0ms",
         "cls": "0"
       }
     }
