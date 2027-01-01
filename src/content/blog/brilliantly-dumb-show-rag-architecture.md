@@ -2,6 +2,7 @@
 title: "Building a Near-Zero-Cost Serverless RAG Archive for The Brilliantly Dumb Show"
 description: "How I architected a hardened, speaker-attributed podcast search and streaming AI Q&A system on Cloudflare Pages, AWS Lambda, Neon pgvector, and local GPU ingestion—engineered to run for ~$0–$2/month in cloud compute."
 pubDate: 2026-12-23
+updatedDate: 2027-01-01
 tags:
   - AWS
   - Cloudflare
@@ -12,14 +13,15 @@ tags:
   - AI Engineering
 readTime: "9 min read"
 repoUrl: "https://github.com/brae23/brilliantly-dumb-show-tracker"
-status: "Pre-Launch · Domain Pending"
+liveUrl: "https://bdshowarchive.com"
+status: "Live in Production"
 draft: false
 ---
 
 <div class="tldr-box">
   <div class="tldr-label">Executive Summary</div>
   <p style="margin-bottom: 0.75rem;">
-    I built an end-to-end Retrieval-Augmented Generation (RAG) archive for <em>The Brilliantly Dumb Show</em> podcast so listeners, hosts, and producers can ask natural-language questions across years of episodes and get real-time, cited answers linked to the exact YouTube timestamp.
+    I built an end-to-end Retrieval-Augmented Generation (RAG) archive for <em>The Brilliantly Dumb Show</em> podcast—now live at <a href="https://bdshowarchive.com" target="_blank" rel="noopener noreferrer">bdshowarchive.com</a>—so listeners, hosts, and producers can ask natural-language questions across years of episodes and get real-time, cited answers linked to the exact YouTube timestamp.
   </p>
   <p style="margin-bottom: 0;">
     The stack pairs an <strong>offline local GPU ingestion pipeline</strong> (WhisperX + Pyannote + hybrid semantic chunking) with a <strong>serverless serving layer</strong> (Cloudflare Pages + Pages Functions + Terraform-provisioned AWS Lambda Container with native SSE streaming) backed by <strong>Neon PostgreSQL (<code>pgvector</code>)</strong>—designed for near-zero monthly cloud compute costs and production-grade security guardrails.
@@ -59,7 +61,7 @@ I originally started this as a side project to get hands-on with RAG beyond toy 
 
 At the same time, I am working toward my **AWS Certified Solutions Architect – Associate (SAA-C03)** and **AI Developer Professional** certifications (with formal exam studying paused until after the new year). Rather than letting those cloud and AI concepts sit in flashcard decks, I used this project to apply them end-to-end—and to push agentic AI coding tools (**Gemini Neon** and **Helium**, using the **Antigravity** harness) to see what it takes to ship a genuinely secure, scalable, low-cost cloud RAG system.
 
-> **Launch Note:** The full application and Terraform infrastructure are built and verified locally, and production deployment to Cloudflare Pages and AWS is right around the corner once I pick out and purchase a domain. I plan to update this post—or publish a follow-up—with real AWS billing, OpenAI spend, and latency telemetry after a few months in production.
+> **Live Update:** The archive is now live in production at **[bdshowarchive.com](https://bdshowarchive.com)**! I plan to follow up with real AWS billing, OpenAI spend, and latency telemetry after a few months of live traffic.
 
 <!--
 SCREENSHOT SLOT — Live Search UI & Example Q&A:
@@ -278,11 +280,9 @@ Here is where the tooling genuinely accelerated me—and where Senior Engineerin
 
 ## What's Next
 
-The immediate next milestone is choosing and registering a custom domain, applying the Terraform backend stack in AWS, connecting Cloudflare Pages, and opening the archive up to listeners (and hopefully the *Brilliantly Dumb Show* crew!).
-
-Once it has been live for a few months, I plan to circle back—either by updating this post or writing a Part 2—with:
-- **Real production numbers:** Actual AWS monthly bills, OpenAI embedding/inference spend, and cold-start vs. warm SSE latency from CloudWatch and `query_logs`.
-- **Live screenshots & favorite receipts:** Real-world queries showing the archive catching years-old podcast takes in action.
+Now that the archive is live at **[bdshowarchive.com](https://bdshowarchive.com)** (and hardened against prompt injection and token abuse—covered in [Part 2: Security Deep Dive](/blog/hardening-rag-against-prompt-injection-and-token-abuse)), the next focus areas are:
+- **Real production telemetry:** Publishing actual AWS monthly bills, OpenAI embedding/inference spend, and cold-start vs. warm SSE latency from CloudWatch and `query_logs` after a few months of live traffic.
+- **Live screenshots & favorite receipts:** Highlighting real-world queries showing the archive catching years-old podcast takes in action.
 - **Automated incremental ingestion:** Picking up newly published weekly episodes automatically so the archive stays up to date with minimal manual intervention.
 
-In the meantime, the entire codebase and Terraform configuration are open to browse on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).
+You can try the live archive at [bdshowarchive.com](https://bdshowarchive.com) or browse the entire codebase and Terraform configuration on [GitHub](https://github.com/brae23/brilliantly-dumb-show-tracker).
