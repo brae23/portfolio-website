@@ -14,14 +14,20 @@
     "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\""
   },
   "dependencies": {
-    "@astrojs/check": "^0.3.2",
-    "astro": "^4.0.4",
-    "typescript": "^5.2.2"
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.5.8",
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "prettier": "^3.0.3",
-    "prettier-plugin-astro": "^0.12.1"
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.2.0"
   },
   "prettier": {
     "plugins": [
